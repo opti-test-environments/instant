@@ -141,13 +141,13 @@ jobs:
         working-directory: client
         run: pnpm i --frozen-lockfile --prefer-offline
 
-      - name: Install Browser
-        working-directory: client/packages/core
-        run: pnpm exec playwright install chromium --with-deps
-        
-      - name: Build packages
+      - name: Build packages and install browser
         working-directory: client
-        run: pnpm run build-packages
+        run: |
+          (cd packages/core && pnpm exec playwright install chromium --with-deps) &
+          BROWSER_PID=$!
+          pnpm run build-packages
+          wait $BROWSER_PID
 
       - name: Build sandbox
         working-directory: client
