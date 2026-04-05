@@ -1212,3 +1212,4 @@ export const StorageInterface = StoreInterface;
 
 /** @deprecated Use StoreInterfaceStoreName instead */
 export type StorageInterfaceStoreName = StoreInterfaceStoreName;
+// baseline
