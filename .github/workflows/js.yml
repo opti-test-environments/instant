@@ -149,17 +149,21 @@ jobs:
         working-directory: client
         run: pnpm run build-packages
 
-      - name: Build sandbox
+      - name: Build sandbox, run tests and benchmarks
         working-directory: client
-        run: pnpm run build-sandbox
-        
-      - name: Run tests
-        working-directory: client
-        run: pnpm run test
+        run: |
+          pnpm run build-sandbox &
+          SANDBOX_PID=$!
+          pnpm run test &
+          TEST_PID=$!
+          pnpm run bench &
+          BENCH_PID=$!
 
-      - name: Run benchmarks
-        working-directory: client
-        run: pnpm run bench
+          FAILED=0
+          wait $TEST_PID || FAILED=1
+          wait $BENCH_PID || FAILED=1
+          wait $SANDBOX_PID || FAILED=1
+          exit $FAILED
 
       - name: Prune store
         if: github.ref == 'refs/heads/main'
